@@ -9,13 +9,16 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import { ModalController } from '@ionic/angular';
 import { ManageCategoriesComponent } from '../manage-categories/manage-categories.component';
+import { CarTypePipe } from '../../pipes/car-type-pipe';
+import { CartModalComponent } from '../cart-modal/cart-modal.component';
+import { RentalCartService } from '../../services/rental-cart.service';
 
 @Component({
   selector: 'app-item-list',
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, AddVehicleComponent, EditVehicleComponent] 
+  imports: [CommonModule, IonicModule, AddVehicleComponent, EditVehicleComponent, CarTypePipe, CartModalComponent]
 })
 export class ItemListComponent {
   showAddForm = false;
@@ -47,7 +50,18 @@ export class ItemListComponent {
     })
   );
 
+  public cartService = inject(RentalCartService);
   private modalCtrl = inject(ModalController);
+
+  constructor(public dataService: DataService) {}
+
+
+  async openCart() {
+    const modal = await this.modalCtrl.create({
+      component: CartModalComponent
+    });
+    await modal.present();
+  }
 
   async openManageCategories() {
     const modal = await this.modalCtrl.create({
@@ -62,7 +76,6 @@ export class ItemListComponent {
     return this.dataService.selectedCategories$.getValue();
   }
 
-  constructor(public dataService: DataService) {}
 
   isCargoCarrier(vehicle: any): vehicle is ICargoCarrier {
     return vehicle.getCargoInfo !== undefined;

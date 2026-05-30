@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Кошик оренди</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()">Закрити</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cartService.cartItems().length === 0) {
+    <div class="ion-text-center" style="margin-top: 50px;">
+      <ion-icon name="cart-outline" style="font-size: 64px;" color="medium"></ion-icon>
+      <p><ion-text color="medium">Кошик порожній. Оберіть авто для оренди.</ion-text></p>
+    </div>
+  } @else {
+    <ion-list>
+      @for (item of cartService.cartItems(); track item.vehicle.id) {
+        <ion-item-sliding>
+          <ion-item>
+            <ion-label>
+              <h2>{{ item.vehicle.brand }} {{ item.vehicle.model }}</h2>
+              <p>Тип: {{ item.vehicle.type }}</p>
+              <p>{{ item.days }} дн. × {{ item.vehicle.pricePerDay }} грн/день</p>
+            </ion-label>
+            <ion-text slot="end" color="dark">
+              <b>{{ item.days * item.vehicle.pricePerDay }} грн</b>
+            </ion-text>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="cartService.removeFromCart(item.vehicle.id)">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+
+    <div class="ion-padding ion-text-end">
+      <h3>Загальна сума: <span color="primary"><strong>{{ cartService.totalPrice() }} грн</strong></span></h3>
+    </div>
+
+    <ion-button expand="block" color="success" class="ion-margin-top" (click)="checkout()">
+      Підтвердити замовлення
+    </ion-button>
+  }
+</ion-content>
