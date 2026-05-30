@@ -1,0 +1,17 @@
+<ion-list>
+  <!-- Проходимося по масиву транспортних засобів -->
+  <ion-item *ngFor="let vehicle of vehicles">
+    <ion-label>
+      <h2>{{ vehicle.type }} - {{ vehicle.brand }} {{ vehicle.model }}</h2>
+      
+      <!-- Тут проявляється магія SOLID (Liskov Substitution): 
+           ми викликаємо один метод, а він працює для всіх типів! -->
+      <p>{{ vehicle.getRentalInfo() }}</p>
+      
+      <!-- Якщо це вантажівка, виводимо її специфічні дані (Interface Segregation) -->
+      <p *ngIf="isCargoCarrier(vehicle)" style="color: var(--ion-color-primary);">
+        <strong>Додатково:</strong> {{ vehicle.getCargoInfo() }}
+      </p>
+    </ion-label>
+  </ion-item>
+</ion-list>
