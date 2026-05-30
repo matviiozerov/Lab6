@@ -1,17 +1,35 @@
+<ion-button expand="block" (click)="showAddForm = true" *ngIf="!showAddForm && !editingVehicle">
+  Додати новий транспорт
+</ion-button>
+
+<app-add-vehicle 
+  *ngIf="showAddForm" 
+  (onAdd)="handleAdd($event)" 
+  (onCancel)="showAddForm = false">
+</app-add-vehicle>
+
+<app-edit-vehicle 
+  *ngIf="editingVehicle" 
+  [vehicle]="editingVehicle" 
+  (onSave)="handleSaveEdit($event)" 
+  (onCancel)="editingVehicle = null">
+</app-edit-vehicle>
+
 <ion-list>
-  <!-- Проходимося по масиву транспортних засобів -->
-  <ion-item *ngFor="let vehicle of vehicles">
+  <ion-item *ngFor="let vehicle of vehicles()">
     <ion-label>
-      <h2>{{ vehicle.type }} - {{ vehicle.brand }} {{ vehicle.model }}</h2>
-      
-      <!-- Тут проявляється магія SOLID (Liskov Substitution): 
-           ми викликаємо один метод, а він працює для всіх типів! -->
+      <h2>{{ vehicle.type }}: {{ vehicle.brand }} {{ vehicle.model }}</h2>
       <p>{{ vehicle.getRentalInfo() }}</p>
-      
-      <!-- Якщо це вантажівка, виводимо її специфічні дані (Interface Segregation) -->
       <p *ngIf="isCargoCarrier(vehicle)" style="color: var(--ion-color-primary);">
-        <strong>Додатково:</strong> {{ vehicle.getCargoInfo() }}
+        {{ vehicle.getCargoInfo() }}
       </p>
     </ion-label>
+    
+    <ion-button slot="end" color="warning" (click)="editingVehicle = vehicle">
+      Ред.
+    </ion-button>
+    <ion-button slot="end" color="danger" (click)="deleteItem(vehicle.id)">
+      Видалити
+    </ion-button>
   </ion-item>
 </ion-list>

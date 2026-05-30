@@ -1,0 +1,27 @@
+<ion-card>
+    <ion-card-header>
+      <ion-card-title>Редагувати: {{ vehicle().brand }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <form [formGroup]="editForm" (ngSubmit)="submit()">
+        <ion-item>
+          <ion-input formControlName="brand" label="Бренд"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input formControlName="model" label="Модель"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input type="number" formControlName="pricePerDay" label="Ціна"></ion-input>
+        </ion-item>
+        
+        <ion-item *ngIf="vehicle().type === 'Truck'">
+          <ion-input type="number" formControlName="payloadCapacity" label="Вантажопідйомність"></ion-input>
+        </ion-item>
+  
+        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+          <ion-button color="medium" (click)="onCancel.emit()">Скасувати</ion-button>
+          <ion-button type="submit" [disabled]="editForm.invalid" color="success">Оновити</ion-button>
+        </div>
+      </form>
+    </ion-card-content>
+  </ion-card>

@@ -1,0 +1,44 @@
+<ion-card>
+    <ion-card-header>
+      <ion-card-title>Додати транспорт</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <form [formGroup]="vehicleForm" (ngSubmit)="submit()">
+        <ion-item>
+          <ion-select formControlName="type" label="Тип">
+            <ion-select-option value="Car">Легкове авто</ion-select-option>
+            <ion-select-option value="Motorcycle">Мотоцикл</ion-select-option>
+            <ion-select-option value="Truck">Вантажівка</ion-select-option>
+            <ion-select-option value="ElectricScooter">Електросамокат</ion-select-option>
+          </ion-select>
+        </ion-item>
+  
+        <ion-item>
+          <ion-input formControlName="brand" label="Бренд" placeholder="Напр. Toyota"></ion-input>
+        </ion-item>
+        <div *ngIf="vehicleForm.get('brand')?.errors?.['notCapitalized']" style="color: red; font-size: 12px; padding-left: 16px;">
+          Бренд має починатися з великої літери!
+        </div>
+  
+        <ion-item>
+          <ion-input formControlName="model" label="Модель"></ion-input>
+        </ion-item>
+  
+        <ion-item>
+          <ion-input type="number" formControlName="pricePerDay" label="Ціна за день"></ion-input>
+        </ion-item>
+        <div *ngIf="vehicleForm.get('pricePerDay')?.errors?.['invalidPrice']" style="color: red; font-size: 12px; padding-left: 16px;">
+          Ціна повинна бути більшою за 0!
+        </div>
+  
+        <ion-item *ngIf="vehicleForm.get('type')?.value === 'Truck'">
+          <ion-input type="number" formControlName="payloadCapacity" label="Вантажопідйомність (т)"></ion-input>
+        </ion-item>
+  
+        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+          <ion-button color="danger" (click)="onCancel.emit()">Скасувати</ion-button>
+          <ion-button type="submit" [disabled]="vehicleForm.invalid">Зберегти</ion-button>
+        </div>
+      </form>
+    </ion-card-content>
+  </ion-card>
