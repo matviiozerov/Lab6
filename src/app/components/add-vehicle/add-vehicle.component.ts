@@ -44,14 +44,9 @@ export class AddVehicleComponent {
   submit() {
     if (this.vehicleForm.valid) {
       const formValue = this.vehicleForm.value;
-      const newId = Date.now(); // Генеруємо унікальний ID
       
-      const newVehicleData = {
-        id: newId,
-        ...formValue
-      };
-
-      const newVehicle = VehicleFactory.createVehicle(newVehicleData);
+      // Ми більше не генеруємо id тут, Firebase зробить це сам
+      const newVehicle = VehicleFactory.createVehicle(formValue);
       this.onAdd.emit(newVehicle);
       this.vehicleForm.reset({ type: 'Car', pricePerDay: 0, payloadCapacity: 0 });
     }

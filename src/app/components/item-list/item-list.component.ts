@@ -78,7 +78,7 @@ export class ItemListComponent {
     this.editingVehicle = null;
   }
 
-  deleteItem(id: number) {
+  deleteItem(id: string) { // Було: deleteItem(id: number)
     this.dataService.deleteVehicle(id);
   }
 }
