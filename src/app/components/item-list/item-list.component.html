@@ -1,3 +1,19 @@
+<ion-searchbar 
+  placeholder="Пошук за брендом або моделлю..." 
+  [debounce]="250" 
+  (ionInput)="onSearchChange($event)">
+</ion-searchbar>
+
+<ion-item style="margin-bottom: 10px;">
+  <ion-select label="Фільтр за типом" [multiple]="true" [value]="currentCategories" (ionChange)="onCategoriesChange($event)">
+    <ion-select-option value="Car">Легкові авто (Car)</ion-select-option>
+    <ion-select-option value="Motorcycle">Мотоцикли (Motorcycle)</ion-select-option>
+    <ion-select-option value="Truck">Вантажівки (Truck)</ion-select-option>
+    <ion-select-option value="ElectricScooter">Електросамокати (ElectricScooter)</ion-select-option>
+    <ion-select-option value="Bicycle">Велосипеди (Bicycle)</ion-select-option>
+  </ion-select>
+</ion-item>
+
 <ion-button expand="block" (click)="showAddForm = true" *ngIf="!showAddForm && !editingVehicle">
   Додати новий транспорт
 </ion-button>
@@ -16,7 +32,7 @@
 </app-edit-vehicle>
 
 <ion-list>
-  <ion-item *ngFor="let vehicle of vehicles()">
+  <ion-item *ngFor="let vehicle of filteredVehicles()">
     <ion-label>
       <h2>{{ vehicle.type }}: {{ vehicle.brand }} {{ vehicle.model }}</h2>
       <p>{{ vehicle.getRentalInfo() }}</p>

@@ -45,3 +45,17 @@ export class ElectricScooter implements IVehicle {
     return `Електросамокат: ${this.brand} ${this.model}. Ціна: ${this.pricePerDay} грн/день.`;
   }
 }
+
+export class Bicycle implements IVehicle {
+  type = 'Bicycle';
+  constructor(
+    public id: number, 
+    public brand: string, 
+    public model: string, 
+    public pricePerDay: number
+  ) {}
+
+  getRentalInfo(): string {
+    return `Велосипед: ${this.brand} ${this.model}. Ціна: ${this.pricePerDay} грн/день.`;
+  }
+}

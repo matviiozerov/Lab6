@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { DataService } from './data.service';
 import { Car } from '../models/vehicles';
 
-describe('DataService (CRUD Signals)', () => {
+describe('DataService (CRUD & RxJS)', () => {
   let service: DataService;
   let httpMock: HttpTestingController;
 
@@ -19,7 +19,6 @@ describe('DataService (CRUD Signals)', () => {
     service = TestBed.inject(DataService);
     httpMock = TestBed.inject(HttpTestingController);
     
-    // Перехоплюємо первинний GET-запит із конструктора, щоб тест не зависав
     const req = httpMock.expectOne('https://api.jsonbin.io/v3/b/6a1b091c21f9ee59d29e26b4');
     req.flush({ record: [] }); 
   });
@@ -28,42 +27,43 @@ describe('DataService (CRUD Signals)', () => {
     httpMock.verify();
   });
 
-  it('повинен додавати новий транспорт (addVehicle)', () => {
-    const newCar = new Car(99, 'TestBrand', 'TestModel', 500);
-    service.addVehicle(newCar);
+  // ДОДАНО: Тестування гілки `response.record || response` коли приходить просто масив
+  it('повинен завантажувати дані, якщо API повертає прямий масив (без record)', () => {
+    service.loadVehicles(); // Викликаємо ще раз
+    const req = httpMock.expectOne('https://api.jsonbin.io/v3/b/6a1b091c21f9ee59d29e26b4');
+    // Імітуємо відповідь без поля record
+    req.flush([{ type: 'Car', id: 10, brand: 'A', model: 'B', pricePerDay: 100 }]); 
     
-    const vehicles = service.vehiclesSignal();
-    expect(vehicles.length).toBe(1);
-    expect(vehicles[0].id).toBe(99);
-    expect(vehicles[0].brand).toBe('TestBrand');
+    expect(service.vehiclesSignal().length).toBe(1);
   });
 
-  it('повинен оновлювати існуючий транспорт (updateVehicle)', () => {
-    // Спочатку додаємо початкове авто
-    const initialCar = new Car(1, 'OldBrand', 'Model', 500);
-    service.vehiclesSignal.set([initialCar]); 
-    
-    // Створюємо оновлену версію цього ж авто (з тим самим ID)
-    const updatedCar = new Car(1, 'NewBrand', 'Model', 800);
-    service.updateVehicle(updatedCar);
-    
-    const vehicles = service.vehiclesSignal();
-    expect(vehicles.length).toBe(1);
-    expect(vehicles[0].brand).toBe('NewBrand'); // Має оновитись
-    expect(vehicles[0].pricePerDay).toBe(800);  // Має оновитись
-  });
-
-  it('повинен видаляти транспорт за ID (deleteVehicle)', () => {
-    // Додаємо два авто
+  it('повинен додавати, оновлювати і видаляти транспорт', () => {
     const car1 = new Car(1, 'BrandA', 'ModelA', 100);
-    const car2 = new Car(2, 'BrandB', 'ModelB', 200);
-    service.vehiclesSignal.set([car1, car2]);
-    
-    // Видаляємо перше
+    service.addVehicle(car1);
+    expect(service.vehiclesSignal().length).toBe(1);
+
+    const updatedCar = new Car(1, 'BrandB', 'ModelA', 200);
+    service.updateVehicle(updatedCar);
+    expect(service.vehiclesSignal()[0].brand).toBe('BrandB');
+
+    // ДОДАНО: Перевірка гілки `v.id !== updatedVehicle.id` у мапі
+    const car2 = new Car(2, 'BrandC', 'ModelC', 300);
+    service.addVehicle(car2);
+    service.updateVehicle(new Car(1, 'BrandD', 'ModelA', 200));
+    expect(service.vehiclesSignal().find(v => v.id === 2)?.brand).toBe('BrandC'); // Інше авто не змінилось
+
     service.deleteVehicle(1);
-    
-    const vehicles = service.vehiclesSignal();
-    expect(vehicles.length).toBe(1);
-    expect(vehicles[0].id).toBe(2); // Має залишитись тільки друге авто
+    expect(service.vehiclesSignal().length).toBe(1);
+  });
+
+  // ДОДАНО: Тестування роботи BehaviorSubject
+  it('повинен оновлювати масив обраних категорій', () => {
+    service.setCategories(['Car', 'Bicycle']);
+    expect(service.selectedCategories$.getValue()).toEqual(['Car', 'Bicycle']);
+  });
+
+  it('повинен оновлювати рядок пошуку', () => {
+    service.setSearchTerm('BMW');
+    expect(service.searchTerm$.getValue()).toBe('BMW');
   });
 });

@@ -1,8 +1,8 @@
 import { IVehicle } from './vehicle.interface';
-import { Car, Motorcycle, Truck, ElectricScooter } from './vehicles';
+// Додаємо Bicycle до імпорту
+import { Car, Motorcycle, Truck, ElectricScooter, Bicycle } from './vehicles';
 
 export class VehicleFactory {
-  // Фабричний метод
   static createVehicle(data: any): IVehicle {
     switch (data.type) {
       case 'Car':
@@ -13,6 +13,9 @@ export class VehicleFactory {
         return new Truck(data.id, data.brand, data.model, data.pricePerDay, data.payloadCapacity);
       case 'ElectricScooter':
         return new ElectricScooter(data.id, data.brand, data.model, data.pricePerDay);
+      // ДОДАНО НОВИЙ КЕЙС:
+      case 'Bicycle':
+        return new Bicycle(data.id, data.brand, data.model, data.pricePerDay);
       default:
         throw new Error('Невідомий тип транспортного засобу!');
     }

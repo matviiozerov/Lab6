@@ -1,32 +1,71 @@
-import { Component, computed } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { DataService } from '../../services/data.service';
 import { IVehicle, ICargoCarrier } from '../../models/vehicle.interface';
-
-// 1. ДОДАЙ ЦІ ІМПОРТИ (перевір, чи правильні шляхи до файлів)
 import { AddVehicleComponent } from '../add-vehicle/add-vehicle.component';
 import { EditVehicleComponent } from '../edit-vehicle/edit-vehicle.component';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { combineLatest, map } from 'rxjs';
 
 @Component({
   selector: 'app-item-list',
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss'],
   standalone: true,
-  // 2. ДОДАЙ ЇХ У МАСИВ IMPORTS ТУТ:
   imports: [CommonModule, IonicModule, AddVehicleComponent, EditVehicleComponent] 
 })
 export class ItemListComponent {
-  // Твій сигнал
-  vehicles = computed(() => this.dataService.vehiclesSignal());
-  
   showAddForm = false;
   editingVehicle: IVehicle | null = null;
 
-  constructor(private dataService: DataService) {}
+  private vehicles$ = toObservable(this.dataService.vehiclesSignal);
+  
+  // Комбінуємо дані + категорії + рядок пошуку
+  private filtered$ = combineLatest([
+    this.vehicles$,
+    this.dataService.selectedCategories$,
+    this.dataService.searchTerm$
+  ]).pipe(
+    map(([vehicles, categories, searchTerm]) => {
+      return vehicles.filter(v => {
+        // Умова 1: Фільтр за декількома категоріями
+        // Якщо масив порожній, показуємо всі. Інакше перевіряємо, чи є тип у масиві.
+        const matchesCategory = categories.length === 0 || categories.includes(v.type);
+
+        // Умова 2: Фільтр за іншими значеннями (бренд або модель)
+        const term = searchTerm.toLowerCase().trim();
+        const matchesSearch = term === '' || 
+                              v.brand.toLowerCase().includes(term) || 
+                              v.model.toLowerCase().includes(term);
+
+        // Товар має відповідати обом умовам одночасно
+        return matchesCategory && matchesSearch;
+      });
+    })
+  );
+
+  filteredVehicles = toSignal(this.filtered$, { initialValue: [] });
+
+  get currentCategories() {
+    return this.dataService.selectedCategories$.getValue();
+  }
+
+  constructor(public dataService: DataService) {}
 
   isCargoCarrier(vehicle: any): vehicle is ICargoCarrier {
     return vehicle.getCargoInfo !== undefined;
+  }
+
+  // Обробка зміни кількох категорій
+  onCategoriesChange(event: any) {
+    this.dataService.setCategories(event.detail.value);
+  }
+
+  // Обробка введення тексту в пошук
+  onSearchChange(event: any) {
+    // event.target.value містить введений текст
+    this.dataService.setSearchTerm(event.target.value || '');
   }
 
   handleAdd(newVehicle: IVehicle) {
