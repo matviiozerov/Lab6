@@ -1,61 +1,66 @@
-import { Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { IVehicle } from '../models/vehicle.interface';
-import { VehicleFactory } from '../models/vehicle-factory';
+import { Injectable, inject } from '@angular/core';
+import { Database, ref, set, push, remove, onValue } from '@angular/fire/database';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataService {
-  private dataUrl = 'https://api.jsonbin.io/v3/b/6a1b091c21f9ee59d29e26b4'; 
-  
-  public vehiclesSignal = signal<IVehicle[]>([]);
-  
-  // 1 бал: Зберігаємо масив обраних категорій (за замовчуванням порожній = показувати всі)
-  public selectedCategories$ = new BehaviorSubject<string[]>([]); 
-  
-  // 1 бал: Зберігаємо текст для фільтрації "за іншими значеннями" (бренд/модель)
-  public searchTerm$ = new BehaviorSubject<string>(''); 
-  
-  constructor(private http: HttpClient) {
-    this.loadVehicles();
-  }
+  private db = inject(Database);
+  private dbPath = 'vehicles'; // Зміни на назву своєї колекції, якщо потрібно
 
-  loadVehicles() {
-    this.http.get<any>(this.dataUrl).pipe(
-      map(response => {
-        const dataArray = response.record || response; 
-        return dataArray.map((item: any) => VehicleFactory.createVehicle(item));
-      })
-    ).subscribe({
-      next: (data) => this.vehiclesSignal.set(data),
-      error: (err) => console.error('Помилка завантаження з JSON:', err)
+  /**
+   * 1. Зчитування даних з БД у режимі реального часу
+   */
+  getItems(): Observable<any[]> {
+    const itemRef = ref(this.db, this.dbPath);
+    
+    return new Observable((observer) => {
+      // onValue автоматично підписується на зміни за вказаним шляхом
+      onValue(itemRef, (snapshot) => {
+        // Явно вказуємо тип Record<string, any>, щоб уникнути помилки ts(7053)
+        const data = snapshot.val() as Record<string, any>; 
+        
+        if (data) {
+          const items = Object.keys(data).map(key => ({
+            ...data[key],
+            id: key // гарантуємо, що id відповідає ключу з Firebase
+          }));
+          observer.next(items);
+        } else {
+          // Якщо в базі порожньо, повертаємо пустий масив
+          observer.next([]);
+        }
+      });
     });
   }
 
-  // Оновлюємо масив категорій
-  setCategories(categories: string[]) {
-    this.selectedCategories$.next(categories);
+  /**
+   * 2. Додавання нового запису у Firebase
+   */
+  addItem(item: any): Promise<void> {
+    const itemCollectionRef = ref(this.db, this.dbPath);
+    const newDocRef = push(itemCollectionRef); 
+    
+    item.id = newDocRef.key; 
+    
+    return set(newDocRef, item);
   }
 
-  // Оновлюємо текст пошуку
-  setSearchTerm(term: string) {
-    this.searchTerm$.next(term);
+  /**
+   * 3. Редагування існуючого запису за id
+   */
+  updateItem(id: string, item: any): Promise<void> {
+    const itemRef = ref(this.db, `${this.dbPath}/${id}`);
+    return set(itemRef, item);
   }
 
-  addVehicle(vehicle: IVehicle) {
-    this.vehiclesSignal.update(vehicles => [...vehicles, vehicle]);
-  }
-
-  updateVehicle(updatedVehicle: IVehicle) {
-    this.vehiclesSignal.update(vehicles => 
-      vehicles.map(v => v.id === updatedVehicle.id ? updatedVehicle : v)
-    );
-  }
-
-  deleteVehicle(id: number) {
-    this.vehiclesSignal.update(vehicles => vehicles.filter(v => v.id !== id));
+  /**
+   * 4. Видалення запису
+   */
+  deleteItem(id: string): Promise<void> {
+    // Виправлено db на this.db (помилка ts(2663))
+    const itemRef = ref(this.db, `${this.dbPath}/${id}`); 
+    return remove(itemRef);
   }
 }

@@ -2,7 +2,7 @@ import { IVehicle, ICargoCarrier } from './vehicle.interface';
 
 export class Car implements IVehicle {
   type = 'Car';
-  constructor(public id: number, public brand: string, public model: string, public pricePerDay: number) {}
+  constructor(public id: string, public brand: string, public model: string, public pricePerDay: number) {}
 
   getRentalInfo(): string {
     return `Легкове авто: ${this.brand} ${this.model}. Ціна: ${this.pricePerDay} грн/день.`;
@@ -11,7 +11,7 @@ export class Car implements IVehicle {
 
 export class Motorcycle implements IVehicle {
   type = 'Motorcycle';
-  constructor(public id: number, public brand: string, public model: string, public pricePerDay: number) {}
+  constructor(public id: string, public brand: string, public model: string, public pricePerDay: number) {}
 
   getRentalInfo(): string {
     return `Мотоцикл: ${this.brand} ${this.model}. Ціна: ${this.pricePerDay} грн/день.`;
@@ -21,7 +21,7 @@ export class Motorcycle implements IVehicle {
 export class Truck implements IVehicle, ICargoCarrier {
   type = 'Truck';
   constructor(
-    public id: number, 
+    public id: string, 
     public brand: string, 
     public model: string, 
     public pricePerDay: number,
@@ -39,7 +39,7 @@ export class Truck implements IVehicle, ICargoCarrier {
 
 export class ElectricScooter implements IVehicle {
   type = 'ElectricScooter';
-  constructor(public id: number, public brand: string, public model: string, public pricePerDay: number) {}
+  constructor(public id: string, public brand: string, public model: string, public pricePerDay: number) {}
 
   getRentalInfo(): string {
     return `Електросамокат: ${this.brand} ${this.model}. Ціна: ${this.pricePerDay} грн/день.`;
@@ -49,7 +49,7 @@ export class ElectricScooter implements IVehicle {
 export class Bicycle implements IVehicle {
   type = 'Bicycle';
   constructor(
-    public id: number, 
+    public id: string, 
     public brand: string, 
     public model: string, 
     public pricePerDay: number

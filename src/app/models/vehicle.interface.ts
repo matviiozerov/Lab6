@@ -1,6 +1,6 @@
 // Базовий інтерфейс для всіх транспортних засобів (DIP: ми залежатимемо від нього)
 export interface IVehicle {
-    id: number;
+    id: string;
     brand: string;
     model: string;
     pricePerDay: number;
