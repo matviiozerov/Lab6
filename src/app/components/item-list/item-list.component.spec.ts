@@ -77,7 +77,9 @@ describe('ItemListComponent', () => {
 
   it('openManageCategories має відкривати модальне вікно', async () => {
     await component.openManageCategories();
-    expect(mockModalController.create).toHaveBeenCalled(); 
+    // Було: expect(mockModalController.create).toHaveBeenCalled();
+    // Стало:
+    expect(modalCtrl.create).toHaveBeenCalled(); 
   });
 
   it('deleteItem має викликати deleteVehicle', () => {

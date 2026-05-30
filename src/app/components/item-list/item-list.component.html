@@ -16,7 +16,7 @@
   </ion-select>
 </ion-item>
 
-<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+<ion-fab style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
   <ion-fab-button color="primary" (click)="openCart()">
     <ion-icon name="cart"></ion-icon>
     @if (cartService.cartItems().length > 0) {
@@ -27,11 +27,42 @@
   </ion-fab-button>
 </ion-fab>
 
-<ion-item-options side="start">
-  <ion-item-option color="success" (click)="cartService.addToCart(vehicle, 1)">
-    <ion-icon slot="icon-only" name="add-circle"></ion-icon>
-  </ion-item-option>
-</ion-item-options>
+
+<app-edit-vehicle 
+  *ngIf="editingVehicle" 
+  [vehicle]="editingVehicle" 
+  (onSave)="handleSaveEdit($event)" 
+  (onCancel)="editingVehicle = null">
+</app-edit-vehicle>
+
+<ion-list>
+  <ion-item-sliding *ngFor="let vehicle of (filteredVehicles() | carType: currentCategories)">
+    
+    <ion-item-options side="start">
+      <ion-item-option color="success" (click)="cartService.addToCart(vehicle, 1)">
+        <ion-icon slot="icon-only" name="cart"></ion-icon>
+      </ion-item-option>
+    </ion-item-options>
+
+    <ion-item>
+      <ion-label>
+        <h2>{{ vehicle.type }}: {{ vehicle.brand }} {{ vehicle.model }}</h2>
+        <p>{{ vehicle.getRentalInfo() }}</p>
+        <p *ngIf="isCargoCarrier(vehicle)" style="color: var(--ion-color-primary);">
+          {{ vehicle.getCargoInfo() }}
+        </p>
+      </ion-label>
+      
+      <ion-button slot="end" color="warning" (click)="editingVehicle = vehicle">
+        Ред.
+      </ion-button>
+      <ion-button slot="end" color="danger" (click)="deleteItem(vehicle.id)">
+        Вид.
+      </ion-button>
+    </ion-item>
+    
+  </ion-item-sliding>
+</ion-list>
 
 <ion-button expand="block" (click)="showAddForm = true" *ngIf="!showAddForm && !editingVehicle">
   Додати новий транспорт
@@ -42,29 +73,3 @@
   (onAdd)="handleAdd($event)" 
   (onCancel)="showAddForm = false">
 </app-add-vehicle>
-
-<app-edit-vehicle 
-  *ngIf="editingVehicle" 
-  [vehicle]="editingVehicle" 
-  (onSave)="handleSaveEdit($event)" 
-  (onCancel)="editingVehicle = null">
-</app-edit-vehicle>
-
-<ion-list>
-  <ion-item *ngFor="let vehicle of (filteredVehicles() | carType: currentCategories)">
-    <ion-label>
-      <h2>{{ vehicle.type }}: {{ vehicle.brand }} {{ vehicle.model }}</h2>
-      <p>{{ vehicle.getRentalInfo() }}</p>
-      <p *ngIf="isCargoCarrier(vehicle)" style="color: var(--ion-color-primary);">
-        {{ vehicle.getCargoInfo() }}
-      </p>
-    </ion-label>
-    
-    <ion-button slot="end" color="warning" (click)="editingVehicle = vehicle">
-      Ред.
-    </ion-button>
-    <ion-button slot="end" color="danger" (click)="deleteItem(vehicle.id)">
-      Видалити
-    </ion-button>
-  </ion-item>
-</ion-list>

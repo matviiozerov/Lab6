@@ -12,13 +12,15 @@ import { ManageCategoriesComponent } from '../manage-categories/manage-categorie
 import { CarTypePipe } from '../../pipes/car-type-pipe';
 import { CartModalComponent } from '../cart-modal/cart-modal.component';
 import { RentalCartService } from '../../services/rental-cart.service';
+import { addIcons } from 'ionicons';
+import { cart, addCircle, trash } from 'ionicons/icons'
 
 @Component({
   selector: 'app-item-list',
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, AddVehicleComponent, EditVehicleComponent, CarTypePipe, CartModalComponent]
+  imports: [CommonModule, IonicModule, AddVehicleComponent, EditVehicleComponent, CarTypePipe]
 })
 export class ItemListComponent {
   showAddForm = false;
@@ -53,7 +55,9 @@ export class ItemListComponent {
   public cartService = inject(RentalCartService);
   private modalCtrl = inject(ModalController);
 
-  constructor(public dataService: DataService) {}
+  constructor(public dataService: DataService) {
+    addIcons({ cart, addCircle, trash });
+  }
 
 
   async openCart() {

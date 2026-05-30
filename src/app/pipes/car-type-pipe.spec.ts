@@ -13,18 +13,29 @@ describe('CarTypePipe', () => {
     ];
   });
 
-  it('створює екземпляр', () => {
+  it('повинен створювати екземпляр пайпу', () => {
     expect(pipe).toBeTruthy();
   });
 
-  it('повинен фільтрувати за типом Car', () => {
+  it('повинен фільтрувати список тільки за типом Car', () => {
     const result = pipe.transform(mockVehicles, ['Car']);
     expect(result.length).toBe(1);
     expect(result[0].type).toBe('Car');
+    expect(result[0].brand).toBe('Toyota');
   });
 
-  it('повинен повертати всі авто, якщо категорії не передані', () => {
+  it('повинен повертати весь список, якщо категорії не вибрані (порожній масив)', () => {
     const result = pipe.transform(mockVehicles, []);
     expect(result.length).toBe(2);
+  });
+
+  it('повинен повертати весь список, якщо категорії передані як null', () => {
+    const result = pipe.transform(mockVehicles, null);
+    expect(result.length).toBe(2);
+  });
+
+  it('повинен повертати порожній масив, якщо на вхід не передано транспортних засобів', () => {
+    const result = pipe.transform(null, ['Car']);
+    expect(result).toEqual([]);
   });
 });
