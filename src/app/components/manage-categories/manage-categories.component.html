@@ -1,0 +1,52 @@
+<ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>Категорії</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="dismiss()">Закрити</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="ion-padding">
+    <ion-card class="ion-margin-bottom">
+      <ion-card-header>
+        <ion-card-title style="font-size: 1.2rem;">Додати нову</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-input label="Назва (напр. Вантажівки)" labelPlacement="floating" [(ngModel)]="newCategoryName"></ion-input>
+        <ion-input label="Значення (напр. Truck)" labelPlacement="floating" [(ngModel)]="newCategoryValue"></ion-input>
+        <ion-button expand="block" class="ion-margin-top" (click)="addCategory()">
+          Додати
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  
+    <ion-list>
+      <ion-list-header>
+        <ion-label>Існуючі категорії</ion-label>
+      </ion-list-header>
+      
+      <ion-item *ngFor="let cat of dataService.categoriesSignal()">
+        <ion-label *ngIf="editingCategoryId !== cat.id">
+          <h2>{{ cat.name }}</h2>
+          <p>Ключ: {{ cat.value }}</p>
+        </ion-label>
+        
+        <div *ngIf="editingCategoryId === cat.id" style="width: 100%; padding-top: 10px;">
+          <ion-input [(ngModel)]="cat.name" label="Назва" labelPlacement="stacked"></ion-input>
+          <ion-input [(ngModel)]="cat.value" label="Значення" labelPlacement="stacked"></ion-input>
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <ion-button size="small" (click)="updateCategory(cat)">Зберегти</ion-button>
+            <ion-button size="small" color="medium" (click)="editingCategoryId = null">Скасувати</ion-button>
+          </div>
+        </div>
+  
+        <ion-button slot="end" color="warning" *ngIf="editingCategoryId !== cat.id" (click)="editingCategoryId = cat.id!">
+          Ред.
+        </ion-button>
+        <ion-button slot="end" color="danger" *ngIf="editingCategoryId !== cat.id" (click)="deleteCategory(cat.id!, cat.value)">
+          Видалити
+        </ion-button>
+      </ion-item>
+    </ion-list>
+  </ion-content>

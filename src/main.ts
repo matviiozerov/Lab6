@@ -6,9 +6,10 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { environment } from './environments/environment';
 
-// Імпорти для роботи з Firebase
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getDatabase, provideDatabase } from '@angular/fire/database';
+// ДОДАНО: Імпорти для авторизації
+import { getAuth, provideAuth } from '@angular/fire/auth'; 
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -16,9 +17,9 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withComponentInputBinding()),
     
-    // Ініціалізація додатка Firebase
     provideFirebaseApp(() => initializeApp(environment.firebase)),
-    // Підключення Realtime Database
-    provideDatabase(() => getDatabase())
+    provideDatabase(() => getDatabase()),
+    // ДОДАНО: Підключення Auth
+    provideAuth(() => getAuth()) 
   ],
 });

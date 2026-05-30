@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { DataService } from '../../services/data.service';
@@ -7,6 +7,8 @@ import { AddVehicleComponent } from '../add-vehicle/add-vehicle.component';
 import { EditVehicleComponent } from '../edit-vehicle/edit-vehicle.component';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
+import { ModalController } from '@ionic/angular';
+import { ManageCategoriesComponent } from '../manage-categories/manage-categories.component';
 
 @Component({
   selector: 'app-item-list',
@@ -44,6 +46,15 @@ export class ItemListComponent {
       });
     })
   );
+
+  private modalCtrl = inject(ModalController);
+
+  async openManageCategories() {
+    const modal = await this.modalCtrl.create({
+      component: ManageCategoriesComponent
+    });
+    await modal.present();
+  }
 
   filteredVehicles = toSignal(this.filtered$, { initialValue: [] });
 

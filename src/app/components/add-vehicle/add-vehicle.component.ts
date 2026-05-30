@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, output, inject } from '@angular/core'; // ДОДАНО: inject
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -6,6 +6,7 @@ import { IVehicle } from '../../models/vehicle.interface';
 import { VehicleFactory } from '../../models/vehicle-factory';
 import { PriceValidatorService } from '../../services/price-validator.service';
 import { StringValidatorService } from '../../services/string-validator.service';
+import { DataService } from '../../services/data.service'; // ДОДАНО: імпорт сервісу даних
 
 @Component({
   selector: 'app-add-vehicle',
@@ -16,20 +17,21 @@ import { StringValidatorService } from '../../services/string-validator.service'
 export class AddVehicleComponent {
   vehicleForm: FormGroup;
   
-  // Новий синтаксис відправки подій замість @Output() + EventEmitter
+  // ДОДАНО: інжектуємо сервіс, щоб достукатися до категорій
+  public dataService = inject(DataService); 
+  
   onAdd = output<IVehicle>();
   onCancel = output<void>();
 
   constructor(private fb: FormBuilder) {
     this.vehicleForm = this.fb.group({
-      type: ['Car', Validators.required],
+      type: ['', Validators.required], // ЗМІНЕНО: початкове значення тепер порожнє
       brand: ['', [Validators.required, StringValidatorService.capitalizeValidator()]],
       model: ['', Validators.required],
       pricePerDay: [0, [Validators.required, PriceValidatorService.validPrice()]],
-      payloadCapacity: [0] // Тільки для вантажівок
+      payloadCapacity: [0] 
     });
 
-    // Динамічно додаємо/забираємо обов'язковість поля вантажопідйомності
     this.vehicleForm.get('type')?.valueChanges.subscribe(type => {
       const capacityControl = this.vehicleForm.get('payloadCapacity');
       if (type === 'Truck') {
@@ -44,11 +46,9 @@ export class AddVehicleComponent {
   submit() {
     if (this.vehicleForm.valid) {
       const formValue = this.vehicleForm.value;
-      
-      // Ми більше не генеруємо id тут, Firebase зробить це сам
       const newVehicle = VehicleFactory.createVehicle(formValue);
       this.onAdd.emit(newVehicle);
-      this.vehicleForm.reset({ type: 'Car', pricePerDay: 0, payloadCapacity: 0 });
+      this.vehicleForm.reset({ type: '', pricePerDay: 0, payloadCapacity: 0 }); // ЗМІНЕНО: скидання до ''
     }
   }
 }

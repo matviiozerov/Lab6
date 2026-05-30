@@ -4,15 +4,18 @@
   (ionInput)="onSearchChange($event)">
 </ion-searchbar>
 
+<ion-button expand="block" color="tertiary" style="margin-bottom: 10px;" (click)="openManageCategories()">
+  Керування категоріями
+</ion-button>
+
 <ion-item style="margin-bottom: 10px;">
   <ion-select label="Фільтр за типом" [multiple]="true" [value]="currentCategories" (ionChange)="onCategoriesChange($event)">
-    <ion-select-option value="Car">Легкові авто (Car)</ion-select-option>
-    <ion-select-option value="Motorcycle">Мотоцикли (Motorcycle)</ion-select-option>
-    <ion-select-option value="Truck">Вантажівки (Truck)</ion-select-option>
-    <ion-select-option value="ElectricScooter">Електросамокати (ElectricScooter)</ion-select-option>
-    <ion-select-option value="Bicycle">Велосипеди (Bicycle)</ion-select-option>
+    <ion-select-option *ngFor="let cat of dataService.categoriesSignal()" [value]="cat.value">
+      {{ cat.name }}
+    </ion-select-option>
   </ion-select>
 </ion-item>
+
 
 <ion-button expand="block" (click)="showAddForm = true" *ngIf="!showAddForm && !editingVehicle">
   Додати новий транспорт

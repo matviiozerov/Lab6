@@ -6,8 +6,13 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'login', // ДОДАНО: новий маршрут для логіну
+    loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
+  },
+  {
     path: '',
-    redirectTo: 'home',
+    // Можеш залишити 'home' або змінити на 'login', щоб спочатку відкривалася форма входу
+    redirectTo: 'login', 
     pathMatch: 'full',
   },
 ];

@@ -6,10 +6,13 @@
       <form [formGroup]="vehicleForm" (ngSubmit)="submit()">
         <ion-item>
           <ion-select formControlName="type" label="Тип">
-            <ion-select-option value="Car">Легкове авто</ion-select-option>
-            <ion-select-option value="Motorcycle">Мотоцикл</ion-select-option>
-            <ion-select-option value="Truck">Вантажівка</ion-select-option>
-            <ion-select-option value="ElectricScooter">Електросамокат</ion-select-option>
+            <ion-item>
+              <ion-select label="Тип транспорту" placeholder="Оберіть тип" formControlName="type">
+                <ion-select-option *ngFor="let cat of dataService.categoriesSignal()" [value]="cat.value">
+                  {{ cat.name }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
           </ion-select>
         </ion-item>
   

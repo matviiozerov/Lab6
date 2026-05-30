@@ -1,5 +1,15 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>Прокат Автомобілів</ion-title>
+    
+    <ion-buttons slot="end" *ngIf="authService.user$ | async as user">
+      <ion-label class="ion-margin-end ion-hide-sm-down" style="font-size: 0.8rem;">
+        {{ user.email }}
+      </ion-label>
+      <ion-button color="light" (click)="logout()">
+        Вийти
+      </ion-button>
+    </ion-buttons>
+
   </ion-toolbar>
 </ion-header>

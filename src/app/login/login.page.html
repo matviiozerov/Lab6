@@ -1,0 +1,22 @@
+<ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>Вхід у систему</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  
+  <ion-content class="ion-padding">
+    <ion-list>
+      <ion-item>
+        <ion-input label="Email" labelPlacement="floating" type="email" [(ngModel)]="email"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Пароль" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+      </ion-item>
+    </ion-list>
+  
+    <p *ngIf="errorMessage" style="color: red; text-align: center;">{{ errorMessage }}</p>
+  
+    <ion-button expand="block" class="ion-margin-top" (click)="onLogin()">
+      Увійти
+    </ion-button>
+  </ion-content>
